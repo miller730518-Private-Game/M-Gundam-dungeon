@@ -125,7 +125,7 @@
             <button data-jump="10" class="tactile-btn rounded-lg py-1 font-bold">10F</button>
             <button data-jump="101" class="tactile-btn btn-danger rounded-lg py-1 font-bold">101F 沙薩比</button>
             <button data-jump="115" class="tactile-btn btn-purple rounded-lg py-1 font-bold">115F 丘貝雷</button>
-            <button data-jump="130" class="tactile-btn btn-amber rounded-lg py-1 font-bold">130F 精神感應</button>
+            <button data-jump="130" class="tactile-btn btn-emerald rounded-lg py-1 font-bold">130F 刹帝利</button>
             <button data-jump="150" class="tactile-btn btn-purple rounded-lg py-1 font-bold">150F 傳說</button>
         </div>
         <div class="grid grid-cols-2 gap-1.5 text-[11px]">
@@ -146,35 +146,30 @@
                     <h2 class="text-base sm:text-lg font-black text-emerald-300">✂️ Sprite Sheet 框選裁切器 & 機體圖庫</h2>
                     <div class="text-xs text-slate-300 mt-0.5">上傳大圖後，直接用滑鼠拖曳框選您要的「完整機體站姿」，系統自動去背並套用</div>
                 </div>
-                <button id="btnCloseSpriteModal" class="tactile-btn rounded-xl px-3 py-1.5 text-sm font-bold">✕ 關閉</button>
+                <div class="flex items-center gap-2">
+                    <label class="tactile-btn btn-cyan rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer">
+                        📂 批次上傳 assets 資料夾
+                        <input id="btnBatchAssets" type="file" webkitdirectory directory multiple accept="image/*" class="hidden">
+                    </label>
+                    <button id="btnCloseSpriteModal" class="tactile-btn rounded-xl px-3 py-1.5 text-sm font-bold">✕ 關閉</button>
+                </div>
             </div>
 
-            <!-- 互動式框選裁切工作區（上傳後自動展開） -->
-            <div id="cropperWorkspace" class="hidden bg-slate-950/90 border border-emerald-500/50 rounded-xl p-3 flex flex-col gap-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="font-bold text-amber-300">正在編輯：<span id="cropTargetLabel" class="text-white"></span>（請在下方圖片拖曳框選）</div>
-                    <div class="flex items-center gap-3">
-                        <label class="flex items-center gap-1.5 text-slate-200">
-                            去背容許度：
-                            <input id="cropTolerance" type="range" min="0" max="120" value="38" class="w-24 accent-emerald-400">
-                            <span id="cropToleranceVal" class="font-hud text-emerald-300 w-7">38</span>
-                        </label>
-                        <button id="btnCropCancel" class="tactile-btn rounded-lg px-2.5 py-1 font-bold">取消</button>
-                        <button id="btnCropApply" class="tactile-btn btn-emerald rounded-lg px-3 py-1 font-black">✅ 套用到此機體</button>
-                    </div>
+            <!-- 裁切工作區 -->
+            <div id="cropperWorkspace" class="hidden bg-slate-950/90 border border-emerald-500/50 rounded-xl p-3 flex flex-col sm:flex-row gap-3 items-center">
+                <div class="flex-1 overflow-auto max-h-60 border border-slate-700 rounded-lg bg-black/60 w-full">
+                    <canvas id="cropSourceCanvas" class="cursor-crosshair block"></canvas>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-start">
-                    <div class="md:col-span-3 max-h-[48vh] overflow-auto bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:16px_16px] rounded-lg border border-slate-700 relative">
-                        <canvas id="cropSourceCanvas" class="block cursor-crosshair select-none"></canvas>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 bg-slate-900/90 p-3 rounded-lg border border-slate-700">
-                        <div class="text-[11px] font-bold text-emerald-300">裁切去背預覽</div>
-                        <div class="w-28 h-28 bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:12px_12px] rounded-lg border border-emerald-500/60 flex items-center justify-center overflow-hidden">
-                            <canvas id="cropPreviewCanvas" width="128" height="128" class="w-full h-full object-contain"></canvas>
-                        </div>
-                        <div class="text-[10px] text-slate-400 text-center leading-tight">
-                            自動以框選區域左上角顏色進行去背<br>支援黑底 / 白底 / 藍底圖集
-                        </div>
+                <div class="flex flex-col items-center gap-2 w-44 shrink-0">
+                    <div id="cropTargetLabel" class="text-xs font-black text-emerald-300 truncate w-full text-center"></div>
+                    <canvas id="cropPreviewCanvas" width="128" height="128" class="w-28 h-28 bg-slate-900 border border-slate-600 rounded-lg"></canvas>
+                    <label class="w-full text-[10px] text-slate-300 flex justify-between">
+                        <span>去背容許度</span><span id="cropToleranceVal">45</span>
+                    </label>
+                    <input id="cropTolerance" type="range" min="0" max="150" value="45" class="w-full accent-emerald-400">
+                    <div class="flex gap-1.5 w-full">
+                        <button id="btnCropApply" class="tactile-btn btn-emerald flex-1 rounded-lg py-1.5 text-xs font-bold">✅ 套用</button>
+                        <button id="btnCropCancel" class="tactile-btn rounded-lg px-2.5 py-1.5 text-xs font-bold">取消</button>
                     </div>
                 </div>
             </div>
@@ -630,37 +625,7 @@
                 saberMult: 0.85, rifleMult: 1.35, rifleCost: 10,
                 defBonus: -1, evadeChance: 0.05, enRegen: 2,
                 bonusHp: -20, bonusEn: 10,
-                primary: '#e2e8f0', secondary: '#0284c7', accent: '#e11d48', vfin: '#fde047'
-            },
-            'ZZ': {
-                id: 'ZZ', name: 'ZZ 鋼彈', price: 360,
-                reqFloor: 40, reqCaptain: 12, reqMini: 4, reqMajor: 4,
-                pros: 'HP +50、防禦 +3、軍刀 +40%', cons: 'EN 上限 -15、回 EN 較慢',
-                ultName: '高能米加粒子砲', ultDesc: '前方 3 格寬大範圍扇形重砲',
-                saberMult: 1.40, rifleMult: 0.95, rifleCost: 14,
-                defBonus: 3, evadeChance: 0, enRegen: 0,
-                bonusHp: 50, bonusEn: -15,
-                primary: '#f8fafc', secondary: '#1d4ed8', accent: '#dc2626', vfin: '#facc15'
-            },
-            'V': {
-                id: 'V', name: 'V 鋼彈', price: 540,
-                reqFloor: 60, reqCaptain: 20, reqMini: 6, reqMajor: 6,
-                pros: 'EN +35、閃避 25%、回 EN+4', cons: '軍刀/步槍基礎 -10%',
-                ultName: '光之翼展開', ultDesc: '自身周圍 5x5 衝擊波並回 30% HP',
-                saberMult: 0.90, rifleMult: 0.90, rifleCost: 11,
-                defBonus: 0, evadeChance: 0.25, enRegen: 4,
-                bonusHp: 0, bonusEn: 35,
-                primary: '#f1f5f9', secondary: '#2563eb', accent: '#ef4444', vfin: '#f59e0b'
-            },
-            'New': {
-                id: 'New', name: 'ν (New) 鋼彈', price: 650,
-                reqFloor: 70, reqCaptain: 25, reqMini: 7, reqMajor: 7,
-                pros: '軍刀/步槍 +25%、HP +25', cons: '解鎖門檻極高、步槍耗 EN 略增',
-                ultName: '全浮游砲齊射', ultDesc: '鎖定全場所有敵機同時射擊',
-                saberMult: 1.25, rifleMult: 1.25, rifleCost: 15,
-                defBonus: 1, evadeChance: 0.1, enRegen: 1,
-                bonusHp: 25, bonusEn: 15,
-                primary: '#f8fafc', secondary: '#0f172a', accent: '#ef4444', vfin: '#facc15'
+                primary: '#f8fafc', secondary: '#1d4ed8', accent: '#ef4444', vfin: '#facc15'
             }
         };
 
@@ -678,6 +643,7 @@
             funnels: 1, empBombs: 1, grenades: 1,
             px: 1, py: 1, pdir: 1,
             map: [], explored: [], enemies: [], items: [], telegraphs: [],
+            funnelsMap: [],
             gameOver: false, waitingUpgrade: false, shopOpen: false,
             shopUnlockedThisFloor: false,
             aceMode: false
@@ -690,6 +656,7 @@
             px: 1, py: 1, pLungeX: 0, pLungeY: 0,
             pPose: null, pPoseTimer: 0,
             screenShake: 0, screenFlash: 0, flashColor: '#fff',
+            hitstop: 0,
             beams: [], slashes: [], rings: [], particles: [], floats: []
         };
 
@@ -786,18 +753,33 @@
         const sfx = {
             step: () => playTone(120, 'triangle', 0.06, 0.06, 65),
             turn: () => playTone(280, 'sine', 0.05, 0.04, 340),
-            saber: (lv) => playTone(520 + lv * 110, 'sawtooth', 0.22, 0.1, 130),
-            rifle: (lv) => playTone(980 + lv * 130, 'square', 0.2, 0.08, 220),
-            ult: () => {
-                playTone(220, 'sawtooth', 0.45, 0.14, 880);
-                setTimeout(() => playTone(660, 'square', 0.5, 0.12, 110), 160);
+            punch: (power = 1) => {
+                playTone(130 * power, 'sine', 0.16, 0.2, 32);
+                playTone(90, 'sawtooth', 0.12, 0.09, 28);
             },
-            boom: () => playTone(160, 'sawtooth', 0.35, 0.14, 35),
+            saber: (lv) => {
+                playTone(520 + lv * 110, 'sawtooth', 0.22, 0.11, 130);
+                sfx.punch(1.0);
+            },
+            rifle: (lv) => {
+                playTone(980 + lv * 130, 'square', 0.2, 0.09, 220);
+                sfx.punch(0.85);
+            },
+            ult: () => {
+                playTone(220, 'sawtooth', 0.45, 0.15, 880);
+                sfx.punch(1.4);
+                setTimeout(() => { playTone(660, 'square', 0.5, 0.13, 110); sfx.punch(1.2); }, 140);
+                setTimeout(() => sfx.punch(1.6), 300);
+            },
+            boom: () => {
+                playTone(160, 'sawtooth', 0.35, 0.16, 32);
+                playTone(85, 'sine', 0.38, 0.22, 24);
+            },
             heal: () => { playTone(523, 'sine', 0.1, 0.08); setTimeout(() => playTone(784, 'sine', 0.14, 0.08), 80); },
             levelUp: () => { playTone(440, 'triangle', 0.1, 0.09); setTimeout(() => playTone(659, 'triangle', 0.1, 0.09), 80); setTimeout(() => playTone(880, 'triangle', 0.2, 0.1), 160); },
-            hit: () => playTone(145, 'sawtooth', 0.16, 0.12, 60),
+            hit: () => { playTone(145, 'sawtooth', 0.16, 0.14, 52); sfx.punch(0.95); },
             evade: () => playTone(620, 'sine', 0.12, 0.07, 940),
-            boss: () => { playTone(220, 'sawtooth', 0.2, 0.1, 175); setTimeout(() => playTone(165, 'sawtooth', 0.28, 0.11, 120), 170); }
+            boss: () => { playTone(220, 'sawtooth', 0.2, 0.12, 175); sfx.punch(1.2); setTimeout(() => { playTone(165, 'sawtooth', 0.28, 0.13, 110); sfx.punch(1.4); }, 170); }
         };
 
         // ============================================================
@@ -847,25 +829,43 @@
             ultBannerTimer = setTimeout(() => banner.classList.add('hidden'), 950);
         }
 
-        let sazabiBannerTimer = null;
-        function showSazabiWarningBanner() {
-            const banner = document.getElementById('sazabiWarningBanner');
-            if (!banner) return;
-            banner.classList.remove('hidden');
-            clearTimeout(sazabiBannerTimer);
-            sazabiBannerTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
-        }
-        function addParticles(gx, gy, color, count = 14, kind = 'spark') {
+        function addParticles(gx, gy, color, count = 10, kind = 'spark') {
             for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const sp = kind === 'heal' ? 0.5 + Math.random() * 0.8 : 1.5 + Math.random() * 3.5;
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 1.2 + Math.random() * (kind === 'heal' ? 1.8 : 4.2);
                 fx.particles.push({
                     gx, gy,
-                    vx: kind === 'heal' ? (Math.random() - 0.5) * 0.7 : Math.cos(a) * sp,
-                    vy: kind === 'heal' ? -(1.4 + Math.random() * 1.4) : Math.sin(a) * sp,
-                    life: 0.35 + Math.random() * 0.35, maxLife: 0.7,
-                    color, size: 2.5 + Math.random() * 3.5, kind
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - (kind === 'heal' ? 1.2 : 0),
+                    size: 2.5 + Math.random() * 4,
+                    color,
+                    life: 0.28 + Math.random() * 0.28,
+                    maxLife: 0.56
                 });
+            }
+        }
+
+        function triggerImpact(gx, gy, color, power = 1) {
+            fx.hitstop = Math.max(fx.hitstop, 0.032 + power * 0.018);
+            fx.screenShake = Math.max(fx.screenShake, 7 + power * 6);
+            fx.screenFlash = Math.max(fx.screenFlash, 0.18 + power * 0.08);
+            fx.flashColor = color;
+            fx.rings.push({ gx, gy, r: 0.1, maxR: 0.9 + power * 0.65, color, life: 0.28, maxLife: 0.28 });
+            addParticles(gx, gy, color, 10 + Math.floor(power * 8), 'spark');
+        }
+
+        function triggerChainBoom(gx, gy, color, count = 3) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const ox = gx + (Math.random() - 0.5) * 0.9;
+                    const oy = gy + (Math.random() - 0.5) * 0.9;
+                    sfx.boom();
+                    fx.screenShake = Math.max(fx.screenShake, 12 + i * 3);
+                    fx.screenFlash = Math.max(fx.screenFlash, 0.26);
+                    fx.flashColor = '#fef08a';
+                    fx.rings.push({ gx: ox, gy: oy, r: 0.1, maxR: 1.5 + i * 0.35, color: i % 2 === 0 ? '#fef08a' : color, life: 0.36, maxLife: 0.36 });
+                    addParticles(ox, oy, i % 2 === 0 ? '#fef08a' : color, 16, 'spark');
+                }, i * 115);
             }
         }
 
@@ -880,6 +880,7 @@
             state.floor = floorNum;
             state.shopUnlockedThisFloor = false;
             state.telegraphs = [];
+            state.funnelsMap = [];
             const map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(TILE_WALL));
             const explored = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
 
@@ -915,10 +916,10 @@
                     };
                 } else if (isNightingale) {
                     bossCfg = {
-                        id: 'boss-psycho-130', name: '精神感應鋼彈 MRX-009',
-                        hp: 4800, atk: 74, exp: 1800, bossType: 'sazabi', kind: 'psycho',
-                        color: '#0f172a', accent: '#facc15', warnColor: '#eab308',
-                        log: '🚨 WARNING: MRX-009 PSYCHO GUNDAM 降臨 B130F！巨型重裝機體與三連裝米加粒子砲啟動！'
+                        id: 'boss-kshatriya-130', name: '刹帝利 NZ-666 Kshatriya',
+                        hp: 5200, atk: 78, exp: 1800, bossType: 'sazabi', kind: 'kshatriya',
+                        color: '#065f46', accent: '#4ade80', warnColor: '#10b981',
+                        log: '🚨 WARNING: NZ-666 KSHATRIYA 降臨 B130F！四片巨型平衡翼與 24 枚感應砲啟動！'
                     };
                 } else {
                     bossCfg = {
@@ -1161,6 +1162,7 @@
 
         function handleDefeat(e) {
             state.enemies = state.enemies.filter(o => o.id !== e.id);
+            triggerChainBoom(e.x, e.y, e.accent || '#fb7185', e.bossType ? 5 : 3);
             state.score += e.bossType === 'sazabi' ? 2000 : (e.bossType === 'major' ? 500 : (e.bossType === 'mini' ? 250 : (e.elite ? 120 : 60)));
             gainExp(e.exp || 20);
             gainSp((e.bossType || e.elite) ? 30 : 15);
@@ -1210,6 +1212,12 @@
 
         function checkFloorClear() {
             if (state.map[state.py][state.px] === TILE_ELEVATOR) {
+                const aliveBoss = state.enemies.find(e => e.bossType);
+                if (aliveBoss) {
+                    showToast(`🔒 必須先擊敗 ${aliveBoss.name} 才能前往下一層！`, true);
+                    addLog(`🔒 傳送電梯已鎖定！必須先擊破【${aliveBoss.name}】才能通過！`, 'text-rose-300 font-bold');
+                    return;
+                }
                 const next = state.floor + 1;
                 addLog(`🛗 搭乘傳送電梯前往 B${next}F！`, 'text-emerald-300 font-bold');
                 generateFloor(next);
@@ -1218,26 +1226,84 @@
             }
         }
 
-        function processTurn(consumedTurn = true) {
-            if (!consumedTurn || state.gameOver || state.waitingUpgrade || state.shopOpen) return;
-            state.turn += 1;
-            const suit = getSuit();
-            if (suit.enRegen > 0) state.en = Math.min(getMaxEn(), state.en + suit.enRegen);
+        function processTurn(playerActed = true) {
+            if (state.gameOver || state.waitingUpgrade || state.shopOpen) return;
+            if (playerActed) {
+                state.turn += 1;
+                const regen = getSuit().enRegen || 0;
+                if (regen > 0) state.en = Math.min(getMaxEn(), state.en + regen);
+            }
 
-            // 結算地上的紅色預警格
+            // 結算地上的紅色預警格（先預警全部，引爆時隨機覆蓋 80% 進行光炮轟擊）
             if (state.telegraphs.length > 0) {
-                const hits = state.telegraphs;
+                const exploding = [...state.telegraphs];
                 state.telegraphs = [];
                 const boss = state.enemies.find(e => e.bossType === 'sazabi');
-                for (const t of hits) {
-                    fx.rings.push({ gx: t.x, gy: t.y, r: 0.1, maxR: 0.9, color: '#ef4444', life: 0.4, maxLife: 0.4 });
-                    addParticles(t.x, t.y, '#fb7185', 8, 'spark');
+                const beamColor = boss ? (boss.phase === 2 ? '#f43f5e' : (boss.accent || '#fb7185')) : '#ef4444';
+
+                // 隨機洗牌並抽取 80% 格數實際引爆
+                const shuffled = [...exploding].sort(() => Math.random() - 0.5);
+                const hitCount = Math.max(1, Math.round(shuffled.length * 0.8));
+                const activeHits = shuffled.slice(0, hitCount);
+
+                for (const t of activeHits) {
+                    // 由 BOSS 本體朝預警格發射高能光炮
+                    if (boss) {
+                        fx.beams.push({
+                            x1: boss.x, y1: boss.y,
+                            x2: t.x, y2: t.y,
+                            color: beamColor,
+                            lv: boss.phase === 2 ? 6 : 5,
+                            life: 0.42, maxLife: 0.42
+                        });
+                    }
+                    fx.rings.push({ gx: t.x, gy: t.y, r: 0.1, maxR: 1.05, color: beamColor, life: 0.42, maxLife: 0.42 });
+                    addParticles(t.x, t.y, '#fef08a', 8, 'spark');
+                    addParticles(t.x, t.y, beamColor, 10, 'spark');
                     if (t.x === state.px && t.y === state.py && boss) {
                         const raw = Math.floor(boss.atk * (boss.phase === 2 ? 1.55 : 1.2));
                         applyDamageToPlayer(raw, boss, true);
                     }
                 }
-                sfx.boom();
+                if (activeHits.length > 0) {
+                    sfx.ult();
+                    sfx.boom();
+                    fx.screenShake = Math.max(fx.screenShake, 12);
+                    fx.screenFlash = Math.max(fx.screenFlash, 0.28);
+                    fx.flashColor = beamColor;
+                }
+            }
+
+            // 地圖實體浮游砲（funnelsMap）：隨機飄移 1 格，並攻擊周圍 8 格內的隨機 2 格
+            if (state.funnelsMap && state.funnelsMap.length > 0) {
+                const boss = state.enemies.find(e => e.bossType === 'sazabi');
+                if (boss) {
+                    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]];
+                    const adj8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+                    state.funnelsMap.forEach(fn => {
+                        const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
+                        const nx = fn.x + dx, ny = fn.y + dy;
+                        if (nx >= 1 && nx < MAP_W - 1 && ny >= 1 && ny < MAP_H - 1 && state.map[ny][nx] !== TILE_WALL) {
+                            fn.x = nx; fn.y = ny;
+                        }
+                        const pool = adj8.filter(([ox, oy]) => {
+                            const tx = fn.x + ox, ty = fn.y + oy;
+                            return tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1 && state.map[ty][tx] !== TILE_WALL;
+                        });
+                        for (let k = 0; k < 2 && pool.length > 0; k++) {
+                            const idx = Math.floor(Math.random() * pool.length);
+                            const [ox, oy] = pool.splice(idx, 1)[0];
+                            const tx = fn.x + ox, ty = fn.y + oy;
+                            fx.beams.push({ x1: fn.x, y1: fn.y, x2: tx, y2: ty, color: boss.accent || '#e879f9', lv: 3, life: 0.25, maxLife: 0.25 });
+                            fx.rings.push({ gx: tx, gy: ty, r: 0.08, maxR: 0.5, color: '#fb7185', life: 0.25, maxLife: 0.25 });
+                            if (tx === state.px && ty === state.py) {
+                                const raw = Math.floor(boss.atk * 0.45);
+                                applyDamageToPlayer(raw, boss, false);
+                                addLog(`🛰️ 浮游砲襲擊命中！造成傷害！`, 'text-fuchsia-300 font-bold');
+                            }
+                        }
+                    });
+                }
             }
 
             // 敵機行動
@@ -1255,70 +1321,51 @@
                     }
                     e.telegraphCD = (e.telegraphCD || 1) - 1;
                     if (e.telegraphCD <= 0) {
-                        e.telegraphCD = e.phase === 2 ? 2 : 3;
-                        if (e.kind === 'qubeley') {
-                            // 丘貝雷：強化版棋盤格交替浮游砲（P1 2回合 / P2 1回合）
-                            e.telegraphCD = e.phase === 2 ? 1 : 2;
-                            const parity = (state.px + state.py) % 2;
-                            for (let y = Math.max(1, state.py - 2); y <= Math.min(MAP_H - 2, state.py + 2); y++) {
-                                for (let x = Math.max(1, state.px - 2); x <= Math.min(MAP_W - 2, state.px + 2); x++) {
-                                    if ((x + y) % 2 === parity) state.telegraphs.push({ x, y, turnsLeft: 1 });
+                        e.telegraphCD = e.phase === 2 ? 2 : 2;
+                        const nextCells = [];
+                        const useLineBeam = Math.random() < 0.5;
+                        if (useLineBeam) {
+                            // 擴散米加粒子砲（直線 3 格寬紅色預警格）
+                            const stepX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx || 1) : 0;
+                            const stepY = stepX === 0 ? Math.sign(dy || 1) : 0;
+                            const perpX = stepY !== 0 ? 1 : 0;
+                            const perpY = stepX !== 0 ? 1 : 0;
+                            for (let i = 1; i <= 7; i++) {
+                                for (let w = -1; w <= 1; w++) {
+                                    const tx = e.x + stepX * i + perpX * w;
+                                    const ty = e.y + stepY * i + perpY * w;
+                                    if (tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1 && state.map[ty][tx] !== TILE_WALL) {
+                                        nextCells.push({ x: tx, y: ty });
+                                    }
                                 }
                             }
-                            if (e.phase === 2) {
-                                fx.beams.push({ x1: e.x, y1: e.y, x2: state.px, y2: state.py, color: '#c084fc', lv: 4, life: 0.32, maxLife: 0.32 });
-                                const chipDmg = applyDamageToPlayer(Math.floor(e.atk * 0.45), e, false);
-                                addLog(`⚡ 丘貝雷 [OVERDRIVE] 感應砲追擊，造成 ${chipDmg} 傷害！`, 'text-purple-300 font-black');
-                            }
-                            addLog(`⚠ ${e.name} 展開「高密度棋盤浮游砲陣」(下回合引爆)！橫移 1 格即可躲開！`, 'text-purple-300 font-bold');
-                        } else if (e.kind === 'psycho') {
-                            // 精神感應鋼彈：十字高能米加粒子砲（4 個斜角永遠安全）
-                            const offsets = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]];
-                            for (const [ox, oy] of offsets) {
-                                const tx = state.px + ox, ty = state.py + oy;
-                                if (tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1) state.telegraphs.push({ x: tx, y: ty, turnsLeft: 2 });
-                            }
-                            addLog(`⚠ ${e.name} 蓄力「三連裝米加粒子砲」(2回合後引爆)！往斜角走即可安全閃避！`, 'text-amber-300 font-bold');
-                        } else if (e.kind === 'legend') {
-                            // 傳說鋼彈：龍騎兵全方位鎖定（周圍封鎖 + 隨機落點，仍保留逃生口）
-                            const offsets = [[0,0],[1,0],[-1,0],[1,1],[-1,-1]];
-                            for (const [ox, oy] of offsets) {
-                                const tx = state.px + ox, ty = state.py + oy;
-                                if (tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1) state.telegraphs.push({ x: tx, y: ty, turnsLeft: 2 });
-                            }
-                            for (let k = 0; k < (e.phase === 2 ? 6 : 4); k++) {
-                                const rx = 1 + Math.floor(Math.random() * (MAP_W - 2));
-                                const ry = 1 + Math.floor(Math.random() * (MAP_H - 2));
-                                state.telegraphs.push({ x: rx, y: ry, turnsLeft: 2 });
-                            }
-                            if (e.phase === 2) {
-                                // 第二階段放完龍騎兵追加追蹤光束
-                                fx.beams.push({ x1: e.x, y1: e.y, x2: state.px, y2: state.py, color: '#c084fc', lv: 5, life: 0.35, maxLife: 0.35 });
-                                const chipDmg = applyDamageToPlayer(Math.floor(e.atk * 0.55), e, false);
-                                addLog(`⚡ 傳說鋼彈 [OVERDRIVE] 追加追蹤光束，造成 ${chipDmg} 傷害！`, 'text-fuchsia-300 font-black');
-                            }
-                            addLog(`⚠ ${e.name} 啟動「全方位龍騎兵鎖定」(2回合後引爆)！`, 'text-fuchsia-300 font-bold');
+                            addLog(`⚠️ ${e.name} 正在蓄力【擴散米加粒子砲】！快離開紅色預警格！`, 'text-rose-400 font-black');
                         } else {
-                            // 沙薩比：強化版高壓模式（十字高能粒子砲 + 大量鎖定，2回合冷卻 / P2 1回合）
-                            e.telegraphCD = e.phase === 2 ? 1 : 2;
-                            const cross = [[0,0],[1,0],[-1,0],[0,1],[0,-1]];
-                            for (const [ox, oy] of cross) {
+                            // 感應砲包圍網（玩家周圍 4 格／Phase 2 擴增至 8 格）
+                            const offsets = e.phase === 2
+                                ? [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]
+                                : [[0, -1], [0, 1], [-1, 0], [1, 0]];
+                            for (const [ox, oy] of offsets) {
                                 const tx = state.px + ox, ty = state.py + oy;
-                                if (tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1) state.telegraphs.push({ x: tx, y: ty, turnsLeft: 1 });
+                                if (tx >= 1 && tx < MAP_W - 1 && ty >= 1 && ty < MAP_H - 1 && state.map[ty][tx] !== TILE_WALL) {
+                                    nextCells.push({ x: tx, y: ty });
+                                }
                             }
-                            const extra = e.phase === 2 ? 7 : 5;
-                            for (let k = 0; k < extra; k++) {
-                                const rx = 1 + Math.floor(Math.random() * (MAP_W - 2));
-                                const ry = 1 + Math.floor(Math.random() * (MAP_H - 2));
-                                state.telegraphs.push({ x: rx, y: ry, turnsLeft: 1 });
-                            }
-                            if (e.phase === 2) {
-                                fx.beams.push({ x1: e.x, y1: e.y, x2: state.px, y2: state.py, color: '#fb7185', lv: 5, life: 0.32, maxLife: 0.32 });
-                                const chipDmg = applyDamageToPlayer(Math.floor(e.atk * 0.45), e, false);
-                                addLog(`⚡ 沙薩比 [OVERDRIVE] 追加高能光束，造成 ${chipDmg} 傷害！`, 'text-rose-400 font-black');
-                            }
-                            addLog(`⚠ ${e.name} 發動「全方位浮游砲 & 高能米加砲」！(下回合引爆，快往斜角閃避！)`, 'text-rose-400 font-black');
+                            addLog(`⚠️ ${e.name} 啟動【感應砲包圍網】！注意紅色預警格！`, 'text-fuchsia-300 font-black');
                         }
+                        state.telegraphs = nextCells;
+                        // 同時在地圖上部署實體浮游砲（上限 12 顆）
+                        if (state.funnelsMap.length < 12) {
+                            const spawnCnt = e.phase === 2 ? 2 : 1;
+                            for (let s = 0; s < spawnCnt && state.funnelsMap.length < 12; s++) {
+                                const fxPos = Math.max(1, Math.min(MAP_W - 2, e.x + Math.floor(Math.random() * 5) - 2));
+                                const fyPos = Math.max(1, Math.min(MAP_H - 2, e.y + Math.floor(Math.random() * 5) - 2));
+                                if (state.map[fyPos][fxPos] !== TILE_WALL) {
+                                    state.funnelsMap.push({ x: fxPos, y: fyPos, color: e.accent || '#e879f9', bossKind: e.kind || 'sazabi' });
+                                }
+                            }
+                        }
+                        sfx.boss();
                         continue;
                     }
                 }
@@ -1329,9 +1376,10 @@
                         addFloat(state.px, state.py - 0.5, 'EVADE!', '#38bdf8', false);
                         addLog(`💨 成功閃避了 ${e.name} 的攻擊！`, 'text-sky-300');
                     } else {
-                        e.lungeX = Math.sign(dx) * 0.35; e.lungeY = Math.sign(dy) * 0.35;
+                        e.lungeX = Math.sign(dx) * 0.35;
+                        e.lungeY = Math.sign(dy) * 0.35;
                         const dmg = applyDamageToPlayer(e.atk, e, false);
-                        if (dmg > 0) addLog(`💥 受到 ${e.name} 攻擊，損失 ${dmg} HP`, 'text-rose-300');
+                        if (dmg > 0) addLog(`💥 ${e.name} 攻擊了你，造成 ${dmg} 傷害！`, e.bossType ? 'text-rose-400 font-bold' : 'text-rose-300');
                     }
                 } else {
                     const stepX = dx !== 0 ? Math.sign(dx) : 0;
@@ -1344,7 +1392,8 @@
                             state.map[ny][nx] !== TILE_WALL &&
                             !(nx === state.px && ny === state.py) &&
                             !state.enemies.some(o => o.x === nx && o.y === ny)) {
-                            e.x = nx; e.y = ny; break;
+                            e.x = nx; e.y = ny;
+                            break;
                         }
                     }
                 }
@@ -1405,9 +1454,8 @@
                 const dmg = Math.floor((22 + state.level * 5 + (state.saberLv - 1) * 18) * getSuit().saberMult * getBreakDmgMult());
                 target.hp -= dmg;
                 gainSp(12);
-                addParticles(tx, ty, info.color, 12 + state.saberLv * 3, 'spark');
+                triggerImpact(tx, ty, info.color, 0.8 + state.saberLv * 0.22);
                 addFloat(tx, ty - 0.5, `-${dmg}`, info.color, state.saberLv >= 5);
-                if (state.saberLv >= 6) fx.screenShake = Math.max(fx.screenShake, 8);
                 addLog(`⚔️ ${info.name}命中 ${target.name}，造成 ${dmg} 傷害！`, 'text-pink-300');
                 if (target.hp <= 0) handleDefeat(target);
             } else {
@@ -1441,9 +1489,8 @@
                 const dmg = Math.floor((20 + state.level * 5 + (state.rifleLv - 1) * 16) * suit.rifleMult * getBreakDmgMult());
                 hit.hp -= dmg;
                 gainSp(12);
-                addParticles(hit.x, hit.y, info.color, 14 + state.rifleLv * 3, 'spark');
+                triggerImpact(hit.x, hit.y, info.color, 0.75 + state.rifleLv * 0.2);
                 addFloat(hit.x, hit.y - 0.5, `-${dmg}`, info.color, state.rifleLv >= 5);
-                if (state.rifleLv >= 6) fx.screenShake = Math.max(fx.screenShake, 8);
                 addLog(`🔫 ${info.name}擊中 ${hit.name}，造成 ${dmg} 傷害！`, 'text-sky-300');
                 if (hit.hp <= 0) handleDefeat(hit);
             } else {
@@ -1568,8 +1615,12 @@
             { key: 'destroy', label: '毀滅鋼彈 / 大BOSS' },
             { key: 'sazabi', label: '101F 沙薩比' },
             { key: 'qubeley', label: '115F 丘貝雷' },
-            { key: 'psycho', label: '130F 精神感應鋼彈' },
-            { key: 'legend', label: '150F 傳說鋼彈' }
+            { key: 'kshatriya', label: '130F 刹帝利 Kshatriya' },
+            { key: 'legend', label: '150F 傳說鋼彈' },
+            { key: 'funnel_sazabi', label: '🛰️ 浮游砲：沙薩比' },
+            { key: 'funnel_qubeley', label: '🛰️ 浮游砲：丘貝雷' },
+            { key: 'funnel_kshatriya', label: '🛰️ 浮游砲：刹帝利' },
+            { key: 'funnel_legend', label: '🛰️ 浮游砲：傳說鋼彈' }
         ];
         let customSpritesMap = {};
         try { customSpritesMap = JSON.parse(localStorage.getItem(CUSTOM_SPRITES_KEY) || '{}') || {}; } catch (e) {}
@@ -1809,19 +1860,33 @@
                 const owned = state.ownedSuits.includes(s.id);
                 const active = state.currentSuit === s.id;
                 const brk = state.suitBreakLv?.[s.id] || 0;
+                const meetsFloor = state.floor >= (s.reqFloor || 1);
+                const meetsCap = (state.captainCores || 0) >= (s.reqCaptain || 0);
+                const meetsMini = (state.miniCores || 0) >= (s.reqMini || 0);
+                const meetsMajor = (state.majorBlueprints || 0) >= (s.reqMajor || 0);
+                const canUnlock = meetsFloor && meetsCap && meetsMini && meetsMajor;
                 const card = document.createElement('div');
                 card.className = `rounded-xl p-2.5 border ${active ? 'border-sky-400 bg-sky-950/60' : 'border-slate-700 bg-slate-900/80'} text-xs flex flex-col gap-1.5`;
                 card.innerHTML = `
                     <div class="flex justify-between items-center font-black">
                         <span class="text-white">${s.name}${brk > 0 ? ` <b class="text-amber-300">+${brk}</b>` : ''}</span>
-                        <span class="text-[10px] text-slate-400">需求 B${s.reqFloor}F</span>
+                        <span class="text-[10px] ${meetsFloor ? 'text-emerald-300' : 'text-rose-300'}">B${s.reqFloor}F</span>
                     </div>
-                    <div class="text-[10px] text-emerald-300">${s.pros}</div>
+                    <div class="text-[10px] text-emerald-300">▲ ${s.pros}</div>
+                    <div class="text-[10px] text-rose-300">▼ ${s.cons}</div>
+                    <div class="text-[10px] text-fuchsia-300">★ SP：${s.ultName}（${s.ultDesc}）</div>
+                    ${!owned ? `
+                    <div class="text-[10px] flex flex-wrap gap-1 pt-0.5 border-t border-slate-800">
+                        <span class="${meetsFloor ? 'text-emerald-400' : 'text-rose-400'}">樓層 ${state.floor}/${s.reqFloor}</span>
+                        ${s.reqCaptain > 0 ? `<span class="${meetsCap ? 'text-emerald-400' : 'text-rose-400'}">核心 ${state.captainCores || 0}/${s.reqCaptain}</span>` : ''}
+                        ${s.reqMini > 0 ? `<span class="${meetsMini ? 'text-emerald-400' : 'text-rose-400'}">動力爐 ${state.miniCores || 0}/${s.reqMini}</span>` : ''}
+                        ${s.reqMajor > 0 ? `<span class="${meetsMajor ? 'text-emerald-400' : 'text-rose-400'}">藍圖 ${state.majorBlueprints || 0}/${s.reqMajor}</span>` : ''}
+                    </div>` : ''}
                     <div class="flex gap-1.5 mt-auto pt-1">
                         ${owned
                             ? `<button class="btn-equip tactile-btn ${active ? 'btn-emerald' : 'btn-cyan'} flex-1 rounded-lg py-1 font-bold">${active ? '出戰中' : '換乘'}</button>
                                <button class="btn-break tactile-btn btn-amber rounded-lg px-2 py-1 font-bold">+1 突破(核心1+150💎)</button>`
-                            : `<button class="btn-buy tactile-btn btn-amber flex-1 rounded-lg py-1 font-bold">開發 💎${s.price}</button>`
+                            : `<button class="btn-buy tactile-btn ${canUnlock ? 'btn-amber' : ''} flex-1 rounded-lg py-1 font-bold" ${canUnlock ? '' : 'disabled'}>${canUnlock ? `開發 💎${s.price}` : `未達解鎖條件 (💎${s.price})`}</button>`
                         }
                     </div>
                 `;
@@ -1845,6 +1910,7 @@
                     };
                 } else {
                     card.querySelector('.btn-buy').onclick = () => {
+                        if (!canUnlock) return showToast('尚未達成解鎖樓層或素材條件', true);
                         if (state.gems < s.price) return showToast('寶石不足', true);
                         state.gems -= s.price;
                         state.ownedSuits.push(s.id);
@@ -1958,8 +2024,12 @@
             'destroy': './assets/destroy.png',
             'sazabi': './assets/sazabi.png',
             'qubeley': './assets/qubeley.png',
-            'psycho': './assets/psycho.png',
-            'legend': './assets/legend.png'
+            'kshatriya': './assets/kshatriya.png',
+            'legend': './assets/legend.png',
+            'funnel_sazabi': './assets/funnel_sazabi.png',
+            'funnel_qubeley': './assets/funnel_qubeley.png',
+            'funnel_kshatriya': './assets/funnel_kshatriya.png',
+            'funnel_legend': './assets/funnel_legend.png'
         };
         const SPRITES = {};
         Object.entries(SPRITE_URLS).forEach(([k, url]) => {
@@ -2002,7 +2072,8 @@
             );
             const img = SPRITES[spriteKey] || (!opts.isPlayer ? SPRITES[opts.kind || 'zaku'] : null);
             if (img && img.complete && img.naturalWidth > 0) {
-                const flipX = (opts.isPlayer && state.pdir === 3) ? -1 : 1;
+                // 預設貼圖面向「左」，因此在面向「右」(pdir === 1) 時水平翻轉
+                const flipX = (opts.isPlayer && state.pdir === 1) ? -1 : 1;
                 ctx.fillStyle = 'rgba(0,0,0,0.5)';
                 ctx.beginPath();
                 ctx.ellipse(0, u * 11 - bob, u * 8.5, u * 2.6, 0, 0, Math.PI * 2);
@@ -2117,25 +2188,25 @@
                 ctx.beginPath(); ctx.ellipse(u * 8.5, -u * 4.8, u * 1.9, u * 2.7, 0.38, 0, Math.PI * 2); ctx.fill();
             } else if (opts.kind === 'sazabi') {
                 // 沙薩比：深紅雙向浮游砲貨櫃
-                ctx.fillStyle = armor('#b91c1c', -u * 12, -u * 13, u * 12, -u * 3);
+            } else if (opts.kind === 'kshatriya') {
+                // 刹帝利：標誌性四片綠色巨型裝甲平衡翼 (Binder)
+                ctx.fillStyle = armor('#047857', -u * 15, -u * 15, u * 15, u * 2);
                 ctx.beginPath();
-                ctx.moveTo(-u * 4, -u * 7.2); ctx.lineTo(-u * 11.5, -u * 13.5); ctx.lineTo(-u * 8.2, -u * 3.6); ctx.closePath();
-                ctx.moveTo(u * 4, -u * 7.2); ctx.lineTo(u * 11.5, -u * 13.5); ctx.lineTo(u * 8.2, -u * 3.6); ctx.closePath();
+                // 上左翼
+                ctx.moveTo(-u * 4, -u * 7.5); ctx.lineTo(-u * 15, -u * 14); ctx.lineTo(-u * 13, -u * 4.5); ctx.lineTo(-u * 4.5, -u * 3.5); ctx.closePath();
+                // 上右翼
+                ctx.moveTo(u * 4, -u * 7.5); ctx.lineTo(u * 15, -u * 14); ctx.lineTo(u * 13, -u * 4.5); ctx.lineTo(u * 4.5, -u * 3.5); ctx.closePath();
+                // 下左翼
+                ctx.moveTo(-u * 4, -u * 4); ctx.lineTo(-u * 14, -u * 2); ctx.lineTo(-u * 11, u * 5.5); ctx.lineTo(-u * 4, u * 1); ctx.closePath();
+                // 下右翼
+                ctx.moveTo(u * 4, -u * 4); ctx.lineTo(u * 14, -u * 2); ctx.lineTo(u * 11, u * 5.5); ctx.lineTo(u * 4, u * 1); ctx.closePath();
                 ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#facc15';
-                for (let k = 0; k < 3; k++) {
-                    ctx.fillRect(-u * (9.8 - k * 1.0), -u * 14.2, u * 0.65, u * 2.4);
-                    ctx.fillRect(u * (9.15 - k * 1.0), -u * 14.2, u * 0.65, u * 2.4);
-                }
-            } else if (opts.kind === 'psycho') {
-                // 精神感應鋼彈：超重裝黑金背翼
-                ctx.fillStyle = armor('#1e293b', -u * 12, -u * 14, u * 12, -u * 4);
-                ctx.beginPath();
-                ctx.roundRect(-u * 11.2, -u * 13.6, u * 22.4, u * 9.2, u * 1.8);
-                ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#facc15';
-                ctx.fillRect(-u * 9.5, -u * 12, u * 1.8, u * 5.2);
-                ctx.fillRect(u * 7.7, -u * 12, u * 1.8, u * 5.2);
+                // 翼上綠色感應砲收納與白邊標記
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(-u * 11.5, -u * 9.5, u * 2.2, u * 1.4);
+                ctx.fillRect(u * 9.3, -u * 9.5, u * 2.2, u * 1.4);
+                ctx.fillRect(-u * 10.5, -u * 0.5, u * 2.0, u * 1.4);
+                ctx.fillRect(u * 8.5, -u * 0.5, u * 2.0, u * 1.4);
             } else if (opts.kind === 'legend') {
                 // 傳說鋼彈：背部圓盤龍騎兵 (DRAGOON) 系統
                 ctx.fillStyle = armor('#475569', -u * 11, -u * 15, u * 11, -u * 2);
@@ -2182,7 +2253,7 @@
                 ctx.fillRect(u * 1.5, -u * 5.9, u * 1.9, u * 1.15);
                 ctx.fillStyle = accent;
                 ctx.fillRect(-u * 0.95, -u * 7.4, u * 1.9, u * 4.2);
-                if (opts.kind === 'psycho') {
+                if (opts.kind === 'kshatriya') {
                     ctx.fillStyle = '#fde047';
                     for (const ox of [-2.4, 0, 2.4]) {
                         ctx.beginPath(); ctx.arc(u * ox, -u * 3.7, u * 0.95, 0, Math.PI * 2); ctx.fill();
@@ -2193,7 +2264,7 @@
             // ==========================================
             // 4. 斜切寬肩裝甲、手臂與武裝
             // ==========================================
-            const shW = opts.kind === 'psycho' ? u * 5.4 : (opts.kind === 'sazabi' ? u * 4.8 : u * 3.5);
+            const shW = opts.kind === 'kshatriya' ? u * 5.0 : (opts.kind === 'sazabi' ? u * 4.8 : u * 3.5);
             ctx.fillStyle = armor(primary, -u * 9, -u * 8.5, u * 9, -u * 4.0);
             ctx.beginPath();
             ctx.moveTo(-u * 4.6, -u * 7.7); ctx.lineTo(-u * 4.6 - shW, -u * 8.6); ctx.lineTo(-u * 4.6 - shW * 0.8, -u * 4.1); ctx.lineTo(-u * 4.6, -u * 4.3); ctx.closePath();
@@ -2264,137 +2335,408 @@
 
         let lastTime = 0;
         function renderLoop(now) {
-            const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016); lastTime = now;
+            const rawDt = Math.min(0.05, (now - lastTime) / 1000 || 0.016); lastTime = now;
             if (canvas.width === 0) resizeCanvas();
 
-            // 王牌模式限時倒數（視窗開啟或非隱藏王關時自動暫停）
+            // 頓幀（Hitstop）：命中瞬間微停畫面，製造「繃！」的重擊節奏感
+            let dt = rawDt;
+            if (fx.hitstop > 0) {
+                fx.hitstop = Math.max(0, fx.hitstop - rawDt);
+                dt = rawDt * 0.12;
+            }
+
+            // 王牌模式限時思考倒數
             if (state.aceMode && !state.gameOver && !state.waitingUpgrade && !state.shopOpen) {
-                const vicModal = document.getElementById('victoryModal');
-                const isVicOpen = vicModal && !vicModal.classList.contains('hidden');
-                const specialBoss = state.enemies.find(e => e.bossType === 'sazabi');
-                if (specialBoss && !isVicOpen) {
-                    aceTimer -= dt;
+                const aceBoss = state.enemies.find(e => e.bossType === 'sazabi');
+                if (aceBoss) {
+                    aceTimer -= rawDt;
                     if (aceTimer <= 0) triggerAceBossAdvance();
-                    const pct = Math.max(0, Math.min(100, (aceTimer / aceTimerMax) * 100));
                     const bar = document.getElementById('aceTimerBar');
                     const txt = document.getElementById('aceTimerText');
-                    if (bar && txt) {
+                    if (bar) {
+                        const pct = Math.max(0, Math.min(100, (aceTimer / aceTimerMax) * 100));
                         bar.style.width = `${pct}%`;
-                        bar.className = `h-full transition-all duration-75 ${aceTimer <= 3 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'}`;
-                        txt.textContent = `${Math.max(0, aceTimer).toFixed(1)}s`;
+                        bar.className = `h-full transition-all duration-75 ${pct > 45 ? 'bg-emerald-400' : (pct > 20 ? 'bg-amber-400' : 'bg-rose-500')}`;
                     }
+                    if (txt) txt.textContent = `${Math.max(0, aceTimer).toFixed(1)}s`;
                 }
             }
-
-            fx.px += (state.px - fx.px) * Math.min(1, dt * 14);
-            fx.py += (state.py - fx.py) * Math.min(1, dt * 14);
-            fx.pLungeX *= Math.pow(0.04, dt); fx.pLungeY *= Math.pow(0.04, dt);
-            fx.screenShake = Math.max(0, fx.screenShake - dt * 32);
-            fx.screenFlash = Math.max(0, fx.screenFlash - dt * 1.8);
 
             const w = canvas.width, h = canvas.height;
-            const tile = Math.floor(Math.min(w / MAP_W, h / MAP_H));
-            const ox = Math.floor((w - tile * MAP_W) / 2);
-            const oy = Math.floor((h - tile * MAP_H) / 2);
-
             ctx.save();
-            ctx.fillStyle = state.floor >= 101 ? '#140812' : '#060a14';
-            ctx.fillRect(0, 0, w, h);
-            if (fx.screenShake > 0) ctx.translate((Math.random() - 0.5) * fx.screenShake, (Math.random() - 0.5) * fx.screenShake);
+            // 1. 宇宙星空景深背景
+            const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+            bgGrad.addColorStop(0, '#0f172a');
+            // 畫面震動與棋盤座標計算
+            let shakeX = 0, shakeY = 0;
+            if (fx.screenShake > 0) {
+                shakeX = (Math.random() - 0.5) * fx.screenShake;
+                shakeY = (Math.random() - 0.5) * fx.screenShake;
+                fx.screenShake = Math.max(0, fx.screenShake - dt * 36);
+            }
+            if (fx.screenFlash > 0) fx.screenFlash = Math.max(0, fx.screenFlash - dt * 1.8);
+            const tile = Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H));
+            const ox = Math.floor((w - tile * MAP_W) / 2 + shakeX);
+            const oy = Math.floor((h - tile * MAP_H) / 2 + shakeY);
+            const tNow = now * 0.002;
 
+            // 繪製地圖（經典 SD 鋼彈 / 機戰厚重金屬要塞風）
+            const bossAlive = state.enemies.some(e => e.bossType);
             for (let y = 0; y < MAP_H; y++) {
                 for (let x = 0; x < MAP_W; x++) {
-                    const px = ox + x * tile, py = oy + y * tile;
-                    const t = state.map[y]?.[x] ?? TILE_WALL;
-                    if (t === TILE_WALL) {
-                        ctx.fillStyle = '#1e293b'; ctx.fillRect(px, py, tile - 1, tile - 1);
-                        ctx.fillStyle = '#334155'; ctx.fillRect(px + 2, py + 2, tile - 5, tile - 8);
-                    } else {
-                        ctx.fillStyle = t === TILE_ELEVATOR ? '#065f46' : '#0f172a';
-                        ctx.fillRect(px, py, tile - 1, tile - 1);
-                        if (t === TILE_ELEVATOR) {
-                            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.strokeRect(px + 4, py + 4, tile - 9, tile - 9);
-                            ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 9px Orbitron'; ctx.textAlign = 'center';
-                            ctx.fillText('NEXT', px + tile / 2, py + tile / 2 + 3);
+                    const rx = ox + x * tile, ry = oy + y * tile;
+                    const cell = state.map[y]?.[x];
+                    if (cell === TILE_WALL) {
+                        // 2.5D 立體斜角鋼鐵裝甲牆
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(rx, ry, tile, tile);
+                        const wGrad = ctx.createLinearGradient(rx, ry, rx, ry + tile);
+                        wGrad.addColorStop(0, '#475569');
+                        wGrad.addColorStop(0.35, '#334155');
+                        wGrad.addColorStop(1, '#1e293b');
+                        ctx.fillStyle = wGrad;
+                        ctx.fillRect(rx + 1, ry + 1, tile - 2, tile - 2);
+                        // 頂部金屬高光斜面
+                        ctx.fillStyle = '#64748b';
+                        ctx.fillRect(rx + 2, ry + 2, tile - 4, Math.max(4, tile * 0.26));
+                        ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+                        ctx.fillRect(rx + 2, ry + 2, tile - 4, 2);
+                        // 裝甲刻線與四角鉚釘
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(rx + 4, ry + tile * 0.34, tile - 8, tile * 0.52);
+                        ctx.fillStyle = '#94a3b8';
+                        const rv = 2;
+                        ctx.fillRect(rx + 4, ry + 4, rv, rv);
+                        ctx.fillRect(rx + tile - 6, ry + 4, rv, rv);
+                        // 警示燈條
+                        if ((x + y) % 4 === 0) {
+                            ctx.fillStyle = bossAlive ? '#f43f5e' : '#38bdf8';
+                            ctx.fillRect(rx + tile * 0.32, ry + tile * 0.56, tile * 0.36, 2.5);
                         }
+                    } else if (cell === TILE_ELEVATOR) {
+                        // 發光核心傳送閘門
+                        const eColor = bossAlive ? '#ef4444' : '#10b981';
+                        ctx.fillStyle = bossAlive ? '#450a0a' : '#022c22';
+                        ctx.fillRect(rx, ry, tile, tile);
+                        ctx.strokeStyle = eColor;
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(rx + 2, ry + 2, tile - 4, tile - 4);
+                        ctx.fillStyle = bossAlive ? 'rgba(239,68,68,0.22)' : 'rgba(16,185,129,0.26)';
+                        ctx.fillRect(rx + 4, ry + 4, tile - 8, tile - 8);
+                        ctx.fillStyle = bossAlive ? '#fecaca' : '#a7f3d0';
+                        ctx.font = `900 ${Math.max(8, Math.floor(tile * 0.24))}px Orbitron`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(bossAlive ? 'LOCK' : 'NEXT', rx + tile / 2, ry + tile / 2);
+                    } else {
+                        // 要塞金屬甲板地板
+                        const isEven = (x + y) % 2 === 0;
+                        ctx.fillStyle = isEven ? '#0f172a' : '#131d33';
+                        ctx.fillRect(rx, ry, tile, tile);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(rx + 0.5, ry + 0.5, tile - 1, tile - 1);
+                        // 甲板鉚釘與中線
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+                        ctx.fillRect(rx + 3, ry + 3, 1.5, 1.5);
+                        ctx.fillRect(rx + tile - 4.5, ry + tile - 4.5, 1.5, 1.5);
                     }
                 }
             }
 
-            // 紅色預警格
-            state.telegraphs.forEach(t => {
-                ctx.fillStyle = 'rgba(225,29,72,0.42)';
-                ctx.fillRect(ox + t.x * tile + 2, oy + t.y * tile + 2, tile - 4, tile - 4);
-                ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
-                ctx.strokeRect(ox + t.x * tile + 3, oy + t.y * tile + 3, tile - 6, tile - 6);
-            });
+            // 繪製紅色預警格（Telegraph）
+            if (state.telegraphs && state.telegraphs.length > 0) {
+                const pulseAlpha = 0.28 + Math.abs(Math.sin(tNow * 3.2)) * 0.35;
+                state.telegraphs.forEach(tg => {
+                    const rx = ox + tg.x * tile, ry = oy + tg.y * tile;
+                    ctx.save();
+                    ctx.fillStyle = `rgba(225, 29, 72, ${pulseAlpha})`;
+                    ctx.fillRect(rx + 1, ry + 1, tile - 3, tile - 3);
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(rx + 2, ry + 2, tile - 5, tile - 5);
+                    ctx.restore();
+                });
+            }
 
-            // 道具
+            // 繪製實體浮游砲（funnelsMap）
+            if (state.funnelsMap && state.funnelsMap.length > 0) {
+                state.funnelsMap.forEach((fn, idx) => {
+                    const fxX = ox + (fn.x + 0.5) * tile;
+                    const fxY = oy + (fn.y + 0.5) * tile + Math.sin(tNow * 3 + idx) * 3;
+                    const bKind = fn.bossKind || 'sazabi';
+                    const fKey = 'funnel_' + bKind;
+                    const fImg = SPRITES[fKey];
+                    ctx.save();
+                    ctx.translate(fxX, fxY);
+                    if (fImg && fImg.complete && fImg.naturalWidth > 0) {
+                        ctx.rotate(Math.sin(tNow * 2 + idx) * 0.25);
+                        ctx.shadowColor = fn.color || '#e879f9';
+                        ctx.shadowBlur = 10;
+                        const fSz = tile * 0.72;
+                        ctx.drawImage(fImg, -fSz / 2, -fSz / 2, fSz, fSz);
+                    } else {
+                        // 依照 4 隻王專屬造型繪製（高還原度向量版）
+                        ctx.rotate(Math.sin(tNow * 2.2 + idx) * 0.22 - Math.PI * 0.25);
+                        const s = tile * 0.022;
+                        ctx.scale(s, s);
+                        if (bKind === 'sazabi') {
+                            // 沙薩比：深紅三翼＋金黃尾焰＋白光砲口
+                            ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12;
+                            ctx.fillStyle = '#fde047';
+                            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, -4); ctx.lineTo(-19, 0); ctx.lineTo(-22, 4); ctx.closePath(); ctx.fill();
+                            ctx.shadowBlur = 0;
+                            ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -7); ctx.lineTo(-11, -6); ctx.lineTo(-11, 6); ctx.lineTo(4, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#dc2626';
+                            ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(-10, -13); ctx.lineTo(-8, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(-2, 6); ctx.lineTo(-10, 13); ctx.lineTo(-8, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#4ade80'; ctx.fillRect(4, -4, 3, 2); ctx.fillRect(4, 2, 3, 2);
+                            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(14, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+                        } else if (bKind === 'qubeley') {
+                            // 丘貝雷：純白水滴機身＋粉紫條紋＋紫青尾焰
+                            ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 12;
+                            ctx.fillStyle = '#a855f7';
+                            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, -4); ctx.lineTo(-18, 0); ctx.lineTo(-22, 4); ctx.closePath(); ctx.fill();
+                            ctx.shadowBlur = 0;
+                            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+                            ctx.beginPath(); ctx.moveTo(15, 0); ctx.quadraticCurveTo(2, -9, -12, -5); ctx.lineTo(-12, 5); ctx.quadraticCurveTo(2, 9, 15, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#d946ef';
+                            ctx.beginPath(); ctx.moveTo(-1, -7); ctx.lineTo(-6, -12); ctx.lineTo(-5, -5); ctx.closePath(); ctx.fill();
+                            ctx.beginPath(); ctx.moveTo(-1, 7); ctx.lineTo(-6, 12); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill();
+                            ctx.fillRect(-7, -2.5, 11, 1.8); ctx.fillRect(-7, 0.7, 11, 1.8);
+                            ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(15, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+                        } else if (bKind === 'psycho') {
+                        } else if (bKind === 'kshatriya') {
+                            // 刹帝利：深綠圓錐型浮游砲＋螢光綠尾焰
+                            ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 12;
+                            ctx.fillStyle = '#4ade80';
+                            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, -4); ctx.lineTo(-18, 0); ctx.lineTo(-22, 4); ctx.closePath(); ctx.fill();
+                            ctx.shadowBlur = 0;
+                            ctx.fillStyle = '#065f46'; ctx.strokeStyle = '#022c22'; ctx.lineWidth = 1.4;
+                            ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(2, -7); ctx.lineTo(-12, -5); ctx.lineTo(-12, 5); ctx.lineTo(2, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#10b981';
+                            ctx.fillRect(-5, -3, 10, 6);
+                            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(15, 0, 2.3, 0, Math.PI * 2); ctx.fill();
+                        } else {
+                            // 傳說鋼彈：深藍灰長尖機身＋雙側折翼＋青藍尾焰
+                            ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-24, -4); ctx.lineTo(-19, 0); ctx.lineTo(-24, 4); ctx.closePath(); ctx.fill();
+                            ctx.shadowBlur = 0;
+                            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+                            ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(2, -5); ctx.lineTo(-12, -6); ctx.lineTo(-12, 6); ctx.lineTo(2, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#e2e8f0';
+                            ctx.beginPath(); ctx.moveTo(-2, -5); ctx.lineTo(-10, -13); ctx.lineTo(-7, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(-2, 5); ctx.lineTo(-10, 13); ctx.lineTo(-7, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(17, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
+                    ctx.restore();
+                });
+            }
+
+            // 繪製物資
             state.items.forEach(it => {
                 const cx = ox + (it.x + 0.5) * tile, cy = oy + (it.y + 0.5) * tile;
-                ctx.fillStyle = it.color; ctx.beginPath(); ctx.arc(cx, cy, tile * 0.22, 0, Math.PI * 2); ctx.fill();
+                ctx.save();
+                ctx.fillStyle = it.color;
+                ctx.shadowColor = it.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(cx, cy + Math.sin(tNow + it.x) * 2.5, tile * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
             });
 
-            // 敵機
+            // 繪製敵機（隱藏王放大 1.42 倍並加上震撼氣場光陣）
             state.enemies.forEach(e => {
-                e.vx += (e.x - e.vx) * Math.min(1, dt * 12); e.vy += (e.y - e.vy) * Math.min(1, dt * 12);
-                e.lungeX *= Math.pow(0.04, dt); e.lungeY *= Math.pow(0.04, dt);
-                const cx = ox + (e.vx + 0.5 + e.lungeX) * tile, cy = oy + (e.vy + 0.5 + e.lungeY) * tile;
-                const drawScale = e.bossType === 'sazabi' ? 2.15 : (e.bossType ? 1.75 : 1.0);
-                drawSDUnit(cx, cy, tile * drawScale, {
-                    primary: e.color, secondary: e.kind === 'psycho' ? '#020617' : '#1e293b', vfin: e.accent, accent: e.kind === 'psycho' ? '#ef4444' : e.accent, kind: e.kind, bossType: e.bossType, phase: e.phase
+                e.vx += (e.x - e.vx) * Math.min(1, dt * 14);
+                e.vy += (e.y - e.vy) * Math.min(1, dt * 14);
+                e.lungeX *= Math.max(0, 1 - dt * 12);
+                e.lungeY *= Math.max(0, 1 - dt * 12);
+                const cx = ox + (e.vx + e.lungeX + 0.5) * tile;
+                const cy = oy + (e.vy + e.lungeY + 0.5) * tile;
+                const isSpecial = e.bossType === 'sazabi';
+                const drawSize = isSpecial ? tile * 1.42 : (e.bossType ? tile * 1.2 : tile);
+
+                if (isSpecial) {
+                    const auraColor = e.phase === 2 ? '#ef4444' : (e.accent || '#facc15');
+                    const pulse = 1 + Math.sin(tNow * 2.5) * 0.08;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    // 外層脈動氣場
+                    const grad = ctx.createRadialGradient(0, 0, tile * 0.15, 0, 0, tile * 0.95 * pulse);
+                    grad.addColorStop(0, auraColor + '55');
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(0, 0, tile * 0.95 * pulse, 0, Math.PI * 2); ctx.fill();
+                    // 旋轉戰術威壓陣
+                    ctx.rotate(tNow * (e.phase === 2 ? 1.4 : 0.7));
+                    ctx.strokeStyle = auraColor;
+                    ctx.lineWidth = 2.2;
+                    ctx.setLineDash([8, 6]);
+                    ctx.beginPath(); ctx.arc(0, 0, tile * 0.78, 0, Math.PI * 2); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+
+                drawSDUnit(cx, cy, drawSize, {
+                    isPlayer: false,
+                    bossType: e.bossType,
+                    kind: e.kind,
+                    phase: e.phase,
+                    primary: e.color,
+                    secondary: '#1e293b',
+                    accent: e.accent || '#facc15',
+                    vfin: e.accent || '#facc15'
                 });
-                const bw = tile * (e.bossType === 'sazabi' ? 1.35 : (e.bossType ? 1.05 : 0.72));
-                const by = cy - tile * (0.48 * drawScale);
-                ctx.fillStyle = '#020617'; ctx.fillRect(cx - bw / 2, by, bw, 6);
-                ctx.fillStyle = e.kind === 'psycho' ? '#facc15' : '#ef4444'; ctx.fillRect(cx - bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), 6);
+
+                // 敵機血條
+                const bw = isSpecial ? tile * 1.15 : tile * 0.76;
+                const bh = isSpecial ? 6 : 4;
+                const bx = cx - bw / 2;
+                const by = cy - drawSize * 0.56;
+                ctx.fillStyle = 'rgba(2,6,23,0.85)';
+                ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+                ctx.fillStyle = isSpecial ? '#f43f5e' : '#ef4444';
+                ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
             });
 
-            // 玩家
-            const s = getSuit();
-            drawSDUnit(ox + (fx.px + 0.5 + fx.pLungeX) * tile, oy + (fx.py + 0.5 + fx.pLungeY) * tile, tile, {
-                isPlayer: true, suitId: s.id, primary: s.primary, secondary: s.secondary, accent: s.accent, vfin: s.vfin, kind: 'gundam'
-            });
+            // 繪製玩家
+            fx.px += (state.px - fx.px) * Math.min(1, dt * 15);
+            fx.py += (state.py - fx.py) * Math.min(1, dt * 15);
+            fx.pLungeX *= Math.max(0, 1 - dt * 12);
+            fx.pLungeY *= Math.max(0, 1 - dt * 12);
+            const suit = getSuit();
+            drawSDUnit(
+                ox + (fx.px + fx.pLungeX + 0.5) * tile,
+                oy + (fx.py + fx.pLungeY + 0.5) * tile,
+                tile,
+                {
+                    isPlayer: true,
+                    suitId: suit.id,
+                    primary: suit.primary,
+                    secondary: suit.secondary,
+                    accent: suit.accent,
+                    vfin: suit.vfin
+                }
+            );
 
-            // 光束與特效
+            // 光束與特效（機戰級多層發光升級版）
             fx.beams = fx.beams.filter(b => (b.life -= dt) > 0);
             fx.beams.forEach(b => {
-                ctx.save(); ctx.globalAlpha = b.life / b.maxLife;
-                ctx.strokeStyle = b.color; ctx.lineWidth = 4 + b.lv * 2; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(ox + (b.x1 + 0.5) * tile, oy + (b.y1 + 0.5) * tile); ctx.lineTo(ox + (b.x2 + 0.5) * tile, oy + (b.y2 + 0.5) * tile); ctx.stroke();
+                const alpha = b.life / b.maxLife;
+                const x1 = ox + (b.x1 + 0.5) * tile, y1 = oy + (b.y1 + 0.5) * tile;
+                const x2 = ox + (b.x2 + 0.5) * tile, y2 = oy + (b.y2 + 0.5) * tile;
+                const baseW = (5 + b.lv * 2.4) * (0.65 + alpha * 0.5);
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.globalAlpha = alpha;
+                ctx.shadowColor = b.color;
+                ctx.shadowBlur = 18 + b.lv * 4;
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = baseW * 1.5;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = baseW;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = Math.max(2, baseW * 0.42);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                const flareR = baseW * 1.15;
+                const g = ctx.createRadialGradient(x2, y2, 1, x2, y2, flareR);
+                g.addColorStop(0, '#ffffff');
+                g.addColorStop(0.45, b.color);
+                g.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(x2, y2, flareR, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             });
             fx.slashes = fx.slashes.filter(sl => (sl.life -= dt) > 0);
             fx.slashes.forEach(sl => {
-                ctx.save(); ctx.globalAlpha = sl.life / sl.maxLife;
-                ctx.strokeStyle = sl.color; ctx.lineWidth = 4 + sl.lv * 1.6;
-                ctx.beginPath(); ctx.arc(ox + (sl.gx + 0.5) * tile, oy + (sl.gy + 0.5) * tile, tile * (0.4 + sl.lv * 0.06), 0, Math.PI * 1.5); ctx.stroke();
+                const alpha = sl.life / sl.maxLife;
+                const prog = 1 - alpha;
+                const cx = ox + (sl.gx + 0.5) * tile;
+                const cy = oy + (sl.gy + 0.5) * tile;
+                const r = tile * (0.48 + sl.lv * 0.08 + prog * 0.25);
+                const startA = -Math.PI * 0.8 + prog * 1.2 + (sl.dir || 0) * (Math.PI / 2);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = sl.color;
+                ctx.shadowBlur = 16 + sl.lv * 3;
+                ctx.strokeStyle = sl.color;
+                ctx.lineWidth = (6 + sl.lv * 2.2) * alpha;
+                ctx.beginPath(); ctx.arc(cx, cy, r, startA, startA + Math.PI * 1.15); ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = Math.max(2, (2.5 + sl.lv * 0.8) * alpha);
+                ctx.beginPath(); ctx.arc(cx, cy, r * 0.96, startA + 0.1, startA + Math.PI * 1.05); ctx.stroke();
+                if (sl.lv >= 4) {
+                    ctx.strokeStyle = sl.color;
+                    ctx.lineWidth = (3 + sl.lv * 0.9) * alpha;
+                    ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, startA + Math.PI * 0.3, startA + Math.PI * 1.3); ctx.stroke();
+                }
                 ctx.restore();
             });
             fx.rings = fx.rings.filter(rg => (rg.life -= dt) > 0);
             fx.rings.forEach(rg => {
                 const p = 1 - rg.life / rg.maxLife;
-                ctx.save(); ctx.globalAlpha = rg.life / rg.maxLife; ctx.strokeStyle = rg.color; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(ox + (rg.gx + 0.5) * tile, oy + (rg.gy + 0.5) * tile, (rg.r + (rg.maxR - rg.r) * p) * tile, 0, Math.PI * 2); ctx.stroke();
+                const alpha = rg.life / rg.maxLife;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.shadowColor = rg.color;
+                ctx.shadowBlur = 14;
+                ctx.strokeStyle = rg.color;
+                ctx.lineWidth = Math.max(1.5, 5 * alpha);
+                ctx.beginPath();
+                ctx.arc(ox + (rg.gx + 0.5) * tile, oy + (rg.gy + 0.5) * tile, (rg.r + (rg.maxR - rg.r) * p) * tile, 0, Math.PI * 2);
+                ctx.stroke();
                 ctx.restore();
             });
             fx.particles = fx.particles.filter(p => (p.life -= dt) > 0);
             fx.particles.forEach(p => {
                 p.gx += p.vx * dt; p.gy += p.vy * dt;
-                ctx.fillStyle = p.color; ctx.globalAlpha = p.life / p.maxLife;
-                ctx.fillRect(ox + (p.gx + 0.5) * tile, oy + (p.gy + 0.5) * tile, p.size, p.size);
+                const alpha = p.life / p.maxLife;
+                const px = ox + (p.gx + 0.5) * tile;
+                const py = oy + (p.gy + 0.5) * tile;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 8;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, p.size * 0.65 * (0.4 + alpha * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(px, py, p.size * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
             });
             ctx.globalAlpha = 1;
             fx.floats = fx.floats.filter(f => (f.life -= dt) > 0);
             fx.floats.forEach(f => {
                 f.gy -= dt * 0.9;
-                ctx.fillStyle = f.color; ctx.font = f.big ? '900 16px Orbitron' : '700 12px Orbitron'; ctx.textAlign = 'center';
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+                ctx.font = f.big ? '900 17px Orbitron' : '700 13px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#020617';
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(f.text, ox + (f.gx + 0.5) * tile, oy + (f.gy + 0.5) * tile);
+                ctx.fillStyle = f.color;
                 ctx.fillText(f.text, ox + (f.gx + 0.5) * tile, oy + (f.gy + 0.5) * tile);
+                ctx.restore();
             });
             if (fx.screenFlash > 0) {
                 ctx.fillStyle = fx.flashColor; ctx.globalAlpha = fx.screenFlash * 0.4; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
             }
             ctx.restore();
+            drawMinimap();
             requestAnimationFrame(renderLoop);
         }
 
@@ -2414,6 +2756,7 @@
                 funnels: 1, empBombs: 1, grenades: 1,
                 px: 1, py: 1, pdir: 1,
                 map: [], explored: [], enemies: [], items: [], telegraphs: [],
+                funnelsMap: [],
                 gameOver: false, waitingUpgrade: false, shopOpen: false,
                 shopUnlockedThisFloor: false,
                 aceMode: state.aceMode || false
@@ -2506,6 +2849,31 @@
             document.getElementById('btnCloseSpriteModal').onclick = () => {
                 document.getElementById('spriteModal').classList.add('hidden');
             };
+            const batchInput = document.getElementById('btnBatchAssets');
+            if (batchInput) {
+                batchInput.onchange = e => {
+                    const files = Array.from(e.target.files || []);
+                    let count = 0;
+                    files.forEach(file => {
+                        const baseName = file.name.toLowerCase();
+                        const match = Object.entries(SPRITE_URLS).find(([k, url]) => url.split('/').pop().toLowerCase() === baseName);
+                        if (!match) return;
+                        const [key] = match;
+                        const reader = new FileReader();
+                        reader.onload = ev => {
+                            customSpritesMap[key] = ev.target.result;
+                            try { localStorage.setItem(CUSTOM_SPRITES_KEY, JSON.stringify(customSpritesMap)); } catch (err) {}
+                            loadSpriteImage(key, ev.target.result);
+                            renderSpriteUploadList();
+                        };
+                        reader.readAsDataURL(file);
+                        count++;
+                    });
+                    if (count > 0) showToast(`✅ 已從資料夾批次匯入 ${count} 張機體圖！`);
+                    else showToast('找不到對應檔名的圖片（如 rx78.png、sazabi.png）', true);
+                    e.target.value = '';
+                };
+            }
             document.getElementById('btnCropCancel').onclick = () => {
                 document.getElementById('cropperWorkspace').classList.add('hidden');
             };
